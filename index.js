@@ -18,7 +18,7 @@ app.use(express.json());
 const BASE_URL = 'https://v20.kuramanime.ing';
 const FALLBACK_VIDEO = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
 
-// Helper: Ambil HTML via Server Python Bypass Cloudflare (Menggunakan POST)
+// Helper: Ambil HTML via Server Python Bypass Cloudflare (Menggunakan POST dengan parameter ganda)
 async function fetchWithBypass(targetUrl) {
     try {
         const bypassApiUrl = `http://127.0.0.1:${PYTHON_BYPASS_PORT}/v1/fetch`;
@@ -29,7 +29,7 @@ async function fetchWithBypass(targetUrl) {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ url: targetUrl })
+            body: JSON.stringify({ url: targetUrl, target: targetUrl })
         });
         
         const json = await response.json();
