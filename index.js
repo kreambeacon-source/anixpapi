@@ -18,10 +18,10 @@ app.use(express.json());
 const BASE_URL = 'https://v20.kuramanime.ing';
 const FALLBACK_VIDEO = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
 
-// Helper: Ambil HTML via Server Python Bypass Cloudflare (Menggunakan GET ke /v1/html)
+// Helper: Ambil HTML via Server Python Bypass Cloudflare (Menggunakan GET ke /html tanpa prefix /v1)
 async function fetchWithBypass(targetUrl) {
     try {
-        const bypassApiUrl = `http://127.0.0.1:${PYTHON_BYPASS_PORT}/v1/html?url=${encodeURIComponent(targetUrl)}`;
+        const bypassApiUrl = `http://127.0.0.1:${PYTHON_BYPASS_PORT}/html?url=${encodeURIComponent(targetUrl)}`;
         console.log(`🛡️ Menggunakan Bypass Python untuk: ${targetUrl}`);
         
         const response = await fetch(bypassApiUrl);
@@ -32,7 +32,7 @@ async function fetchWithBypass(targetUrl) {
             return null;
         }
         
-        // Endpoint /v1/html mengembalikan raw HTML langsung sebagai teks
+        // Endpoint /html mengembalikan raw HTML langsung sebagai teks
         const html = await response.text();
         return html;
     } catch (error) {
