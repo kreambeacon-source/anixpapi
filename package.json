@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "concurrently \"xvfb-run -a python3 server.py --headless\" \"node index.js\"",
+    "start": "concurrently \"xvfb-run -a python3 server.py --port 8000 --headless\" \"node index.js\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
