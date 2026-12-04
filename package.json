@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "concurrently \"xvfb-run -a python3 server.py --port 8000 --headless --proxy http://2d445c3ec647e6oc3cb0__cr.id:801f67f04196c2ba@gw.dataimpulse.com:823\" \"node index.js\"",
+    "start": "concurrently \"xvfb-run -a python3 server.py --port 8000 --headless --proxy http://2d445c3ec647e6cc3cb0__cr.id:801f67f94196c2ba@gw.dataimpulse.com:823\" \"node index.js\"",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
