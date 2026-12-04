@@ -74,5 +74,22 @@ app.get('/api/latest', async (req, res) => {
             return res.status(500).json({ success: false, error: "Gagal mengambil halaman dari server bypass." });
         }
 
-        res.json({ success: true, page: Number(pageNum), message: "Berhasil terhubung via bypass Python", htmlLength: html
-                  
+        res.json({ success: true, page: Number(pageNum), message: "Berhasil terhubung via bypass Python", htmlLength: html.length });
+    } catch (error) {
+        console.error("❌ Error /api/latest:", error.message);
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// ==========================================
+// 4. SOCKET.IO LIVE CHAT
+// ==========================================
+io.on('connection', (socket) => {
+    socket.on('join_room', (roomId) => socket.join(roomId));
+    socket.on('send_message', (data) => io.to(data.roomId).emit('receive_message', data));
+});
+
+server.listen(PORT, () => {
+    console.log(`🚀 Server Backend AniXp API berjalan di http://localhost:${PORT}`);
+});
+      
