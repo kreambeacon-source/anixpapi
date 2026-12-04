@@ -18,28 +18,23 @@ app.use(express.json());
 const BASE_URL = 'https://v20.kuramanime.ing';
 const FALLBACK_VIDEO = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
 
-// Helper: Ambil HTML via Server Python Bypass Cloudflare (Menggunakan POST dengan parameter ganda)
+// Helper: Ambil HTML via Server Python Bypass Cloudflare (Menggunakan GET ke /v1/html)
 async function fetchWithBypass(targetUrl) {
     try {
-        const bypassApiUrl = `http://127.0.0.1:${PYTHON_BYPASS_PORT}/v1/fetch`;
+        const bypassApiUrl = `http://127.0.0.1:${PYTHON_BYPASS_PORT}/v1/html?url=${encodeURIComponent(targetUrl)}`;
         console.log(`🛡️ Menggunakan Bypass Python untuk: ${targetUrl}`);
         
-        const response = await fetch(bypassApiUrl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ url: targetUrl, target: targetUrl })
-        });
+        const response = await fetch(bypassApiUrl);
         
-        const json = await response.json();
-        
-        if (json && (json.success || json.html || json.body)) {
-            return json.body || json.html || json.content || '';
+        if (!response.ok) {
+            const errorText = await response.text();
+            console.error(`❌ Server bypass error (${response.status}):`, errorText);
+            return null;
         }
         
-        // Fallback jika format response berbeda
-        return json.html || json.body || '';
+        // Endpoint /v1/html mengembalikan raw HTML langsung sebagai teks
+        const html = await response.text();
+        return html;
     } catch (error) {
         console.error("❌ Gagal menghubungi server bypass Python:", error.message);
         return null;
@@ -65,8 +60,6 @@ app.get('/api/latest', async (req, res) => {
             return res.status(500).json({ success: false, error: "Gagal mengambil halaman dari server bypass." });
         }
 
-        // Parsing HTML menggunakan regex / logika ringan atau kirim balasan sukses
-        // Karena HTML sudah tembus, kita bisa parsing atau kembalikan status
         res.json({ success: true, page: Number(pageNum), message: "Berhasil terhubung via bypass Python", htmlLength: html.length });
     } catch (error) {
         console.error("❌ Error /api/latest:", error.message);
