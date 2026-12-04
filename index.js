@@ -18,11 +18,18 @@ app.use(express.json());
 const BASE_URL = 'https://v20.kuramanime.ing';
 const FALLBACK_VIDEO = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
 
-// Helper: Ambil HTML via Server Python Bypass Cloudflare dengan timeout 60 detik
+// Helper: Ambil HTML via Server Python Bypass Cloudflare dengan timeout 60 detik & Proxy Support
 async function fetchWithBypass(targetUrl) {
     try {
-        const bypassApiUrl = `http://127.0.0.1:${PYTHON_BYPASS_PORT}/html?url=${encodeURIComponent(targetUrl)}`;
-        console.log(`🛡️ Menunggu Bypass Python untuk: ${targetUrl}`);
+        let bypassApiUrl = `http://127.0.0.1:${PYTHON_BYPASS_PORT}/html?url=${encodeURIComponent(targetUrl)}`;
+        
+        // Ambil proxy dari Environment variable Blitz.cloud
+        const proxyUrl = process.env.PROXY_URL;
+        if (proxyUrl) {
+            bypassApiUrl += `&proxy=${encodeURIComponent(proxyUrl)}`;
+        }
+
+        console.log(`🛡️ Menunggu Bypass Python untuk: ${targetUrl} (Menggunakan Proxy: ${proxyUrl ? 'Ya' : 'Tidak'})`);
         
         // Timeout 60 detik agar browser headless sempat menyelesaikan tantangan Cloudflare
         const controller = new AbortController();
