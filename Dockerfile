@@ -39,4 +39,5 @@ EXPOSE 8080
 
 USER node
 
-CMD ["node", "index.js"]
+CMD ["npm", "start"]
+
