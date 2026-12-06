@@ -1,35 +1,47 @@
-FROM node:22-bookworm-slim
+# Gunakan image resmi Node.js versi LTS berbasis Debian
+FROM node:20-slim
 
-# Instal Python3, pip, xvfb, dan chromium sistem
+# Install dependensi sistem Linux yang dibutuhkan oleh Chromium/Playwright (termasuk libatk, libnss, dll)
 RUN apt-get update && apt-get install -y \
-    python3 \
-    python3-pip \
-    xvfb \
-    chromium \
+    libnss3 \
+    libnspr4 \
+    libatk1.0-0 \
+    libatk-bridge2.0-0 \
+    libcups2 \
+    libdrm2 \
+    libdbus-1-3 \
+    libgdk-pixbuf2.0-0 \
+    libgtk-3-0 \
+    libgbm-dev \
+    libasound2 \
+    libatspi2.0-0 \
+    libx11-xcb1 \
+    libxcomposite1 \
+    libxdamage1 \
+    libxfixes3 \
+    libxrandr2 \
+    libgbm1 \
+    libpango-1.0-0 \
+    libcairo2 \
     && rm -rf /var/lib/apt/lists/*
 
+# Tentukan direktori kerja di dalam container
 WORKDIR /app
 
-# Salin konfigurasi package dan requirements Python
-COPY package.json ./
-COPY server_requirements.txt ./
+# Salin package.json dan package-lock.json terlebih dahulu
+COPY package.json package-lock.json ./
 
-# Instal dependensi Node.js dan Python
-RUN npm install --omit-dev
-RUN pip3 install --no-cache-dir -r server_requirements.txt --break-system-packages
+# Install dependensi Node.js
+RUN npm install
 
-# Tentukan path browser sistem agar otomatis dideteksi Python bypass
-ENV CF_BROWSER_PATH=/usr/bin/chromium
+# Download browser Chromium bawaan Playwright di dalam container
+RUN npx playwright install chromium
 
-ENV HOME=/home/node
-ENV PORT=8080
-ENV NODE_ENV=production
-
-# Salin seluruh kode aplikasi termasuk folder cf_bypasser dan server.py
+# Salin seluruh file proyek lainnya ke dalam container
 COPY . .
 
-EXPOSE 8080
+# Tentukan port default aplikasi
+EXPOSE 3000
 
-USER node
-
-CMD ["npm", "start"]
+# Perintah untuk menjalankan server
+CMD ["node", "index.js"]
