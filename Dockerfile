@@ -28,8 +28,8 @@ RUN apt-get update && apt-get install -y \
 # Tentukan direktori kerja di dalam container
 WORKDIR /app
 
-# Salin package.json dan package-lock.json terlebih dahulu
-COPY package.json package-lock.json ./
+# Salin package.json (dan package-lock.json jika ada)
+COPY package*.json ./
 
 # Install dependensi Node.js
 RUN npm install
